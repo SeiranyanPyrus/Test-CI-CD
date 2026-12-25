@@ -1,0 +1,24 @@
+name: Validate pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-description-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  description:
+    name: PR description
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the word "check" in the description
+        run: |
+          if ! jq -e '(.pull_request.body // "") | test("\\bcheck\\b")' "$GITHUB_EVENT_PATH"; then
+            printf '%s\n' '::error::Add the standalone word "check" to the pull request description.'
+            exit 1
+          fi
