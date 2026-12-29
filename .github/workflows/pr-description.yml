@@ -2,7 +2,7 @@ name: Validate pull request
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [opened, edited, reopened, synchronize, ready_for_review, labeled, unlabeled]
 
 permissions: {}
 
@@ -13,6 +13,7 @@ concurrency:
 jobs:
   description:
     name: PR description
+    if: contains(github.event.pull_request.labels.*.name, 'droid')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
